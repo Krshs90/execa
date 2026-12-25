@@ -455,32 +455,28 @@ test('.duplex() can be paused', async () => {
 	await assertPause(stream, subprocess);
 });
 
-// This feature does not work on Node 18.
-// @todo: remove after dropping support for Node 18.
-if (majorNodeVersion >= 20) {
-	const testHighWaterMark = async methodName => {
-		const subprocess = execa('stdin.js');
-		const stream = subprocess[methodName]();
+const testHighWaterMark = async methodName => {
+	const subprocess = execa('stdin.js');
+	const stream = subprocess[methodName]();
 
-		let count = 0;
-		const onPause = once(subprocess.stdout, 'pause');
-		for (; !subprocess.stdout.isPaused(); count += 1) {
-			subprocess.stdin.write('.');
-			// eslint-disable-next-line no-await-in-loop
-			await Promise.race([onPause, once(subprocess.stdout, 'data')]);
-		}
+	let count = 0;
+	const onPause = once(subprocess.stdout, 'pause');
+	for (; !subprocess.stdout.isPaused(); count += 1) {
+		subprocess.stdin.write('.');
+		// eslint-disable-next-line no-await-in-loop
+		await Promise.race([onPause, once(subprocess.stdout, 'data')]);
+	}
 
-		const expectedCount = defaultObjectHighWaterMark + 1;
-		const expectedOutput = '.'.repeat(expectedCount);
-		assert.equal(count, expectedCount);
-		subprocess.stdin.end();
-		await assertStreamOutput(stream, expectedOutput);
-		await assertSubprocessOutput(subprocess, expectedOutput);
-	};
+	const expectedCount = defaultObjectHighWaterMark + 1;
+	const expectedOutput = '.'.repeat(expectedCount);
+	assert.equal(count, expectedCount);
+	subprocess.stdin.end();
+	await assertStreamOutput(stream, expectedOutput);
+	await assertSubprocessOutput(subprocess, expectedOutput);
+};
 
-	test('.readable() pauses its buffering when too high', () => testHighWaterMark('readable'));
-	test('.duplex() pauses its buffering when too high', () => testHighWaterMark('duplex'));
-}
+test('.readable() pauses its buffering when too high', () => testHighWaterMark('readable'));
+test('.duplex() pauses its buffering when too high', () => testHighWaterMark('duplex'));
 
 const testBigOutput = async methodName => {
 	const bigChunk = '.'.repeat(1e6);

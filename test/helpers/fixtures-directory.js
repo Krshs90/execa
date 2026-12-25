@@ -1,6 +1,5 @@
 import path from 'node:path';
 import process from 'node:process';
-import {fileURLToPath} from 'node:url';
 import logProcessErrors from 'log-process-errors';
 import pathKey from 'path-key';
 
@@ -16,8 +15,7 @@ logProcessErrors({
 
 export const PATH_KEY = pathKey();
 export const FIXTURES_DIRECTORY_URL = new URL('../fixtures/', import.meta.url);
-// @todo: use import.meta.dirname after dropping support for Node <20.11.0
-export const FIXTURES_DIRECTORY = path.resolve(fileURLToPath(FIXTURES_DIRECTORY_URL));
+export const FIXTURES_DIRECTORY = path.resolve(import.meta.dirname, '../fixtures');
 
 // Add the fixtures directory to PATH so fixtures can be executed without adding
 // `node`. This is only meant to make writing tests simpler.

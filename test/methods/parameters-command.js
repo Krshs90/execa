@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import {assertThrows} from '../helpers/assert.js';
 import {
@@ -62,8 +61,7 @@ test('$\'s command argument must be a string or file URL', () => testInvalidComm
 test('$.sync\'s command argument must be a string or file URL', () => testInvalidCommand(['command', 'arg'], $.sync));
 
 const testRelativePath = async execaMethod => {
-	// @todo: use import.meta.dirname after dropping support for Node <20.11.0
-	const rootDirectory = path.basename(fileURLToPath(new URL('../..', import.meta.url)));
+	const rootDirectory = path.basename(path.resolve(import.meta.dirname, '../..'));
 	const pathViaParentDirectory = path.join('..', rootDirectory, 'test', 'fixtures', 'noop.js');
 	const {stdout} = await execaMethod(pathViaParentDirectory);
 	assert.equal(stdout, foobarString);

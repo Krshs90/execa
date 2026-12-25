@@ -1,7 +1,6 @@
 import {getEachMessage} from '../../index.js';
 import {foobarString} from './input.js';
 
-// @todo: replace with Array.fromAsync(subprocess.getEachMessage()) after dropping support for Node <22.0.0
 export const iterateAllMessages = async subprocess => {
 	const messages = await Array.fromAsync(subprocess.getEachMessage());
 
